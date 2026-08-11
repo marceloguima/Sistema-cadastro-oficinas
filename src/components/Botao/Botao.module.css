@@ -1,0 +1,22 @@
+.botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-sm);
+  width: 100%;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: none;
+  box-shadow: var(--sombra-padrao);
+  margin: 10px 0;
+  border-radius: var(--raio-borda);
+  background: var(--cor-primaria);
+  color: var(--cor-primaria-texto);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.botao:hover {
+  background: var(--cor-primaria-hover);
+}

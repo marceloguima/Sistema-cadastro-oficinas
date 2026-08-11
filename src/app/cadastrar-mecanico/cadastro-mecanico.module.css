@@ -1,0 +1,63 @@
+/* .container {
+  min-height: 100vh;
+  padding: var(--espaco-lg) var(--espaco-md);
+  padding-top: calc(var(--espaco-lg) + 56px);
+  background: var(--cor-fundo);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+} */
+
+.container h1 {
+  font-size: 20px;
+  text-align: center;
+  color: var(--cor-texto);
+  margin-bottom: var(--espaco-lg);
+  width: 100%;
+  max-width: 420px;
+}
+
+.formularioMecanico {
+  width: 100%;
+  max-width: 420px;
+  background: var(--cor-painel);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-borda);
+  padding: var(--espaco-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-sm);
+  box-shadow: var(--sombra-padrao);
+}
+
+.containerCampo{
+  height: 70px;
+}
+
+.containerMensagem{
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mensagemErro{
+  color: red;
+  font-size: .8rem;
+}
+
+.mensagemSucesso{
+  color: green;
+  font-size: .8rem;
+}
+/* 
+@media (min-width: 768px) {
+  .container {
+    margin-left: 240px;
+    padding-top: var(--espaco-xl);
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--espaco-xl);
+  }
+} */
+

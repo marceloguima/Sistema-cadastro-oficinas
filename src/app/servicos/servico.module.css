@@ -1,0 +1,9 @@
+.container {
+  min-height: 100vh;
+  padding: var(--espaco-lg) var(--espaco-md);
+  padding-top: calc(var(--espaco-lg) + 56px);
+  background: var(--cor-fundo);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}

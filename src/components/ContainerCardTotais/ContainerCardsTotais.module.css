@@ -1,0 +1,20 @@
+
+.containerCardsTotais{
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+}
+
+.caixaTotal{
+  color: #f7760d;
+}
+
+.caixaEmpresa{
+  color: #2fa002;
+
+}
+
+.caixaMecanico{
+  color: #e20b03;
+
+}
