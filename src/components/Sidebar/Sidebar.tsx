@@ -40,7 +40,7 @@ export function Sidebar() {
 
                 <nav className={styles.nav}>
                        <ItemMenu
-                        href="/lancar-servicos"
+                        href="/lancar-servico"
                         icone={CirclePlus}
                         texto="Lançar serviço"
                     />

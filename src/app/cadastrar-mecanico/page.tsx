@@ -12,44 +12,36 @@ import styles from "./cadastro-mecanico.module.css";
 import { Check, CircleAlert, CircleCheckBig } from "lucide-react";
 
 import { useState } from "react";
+import { campoObrigatorio } from "@/utils/Validacoes";
 
 export default function CadastroMecPage() {
     const [nome, setNome] = useState("");
     const [comissao, setComissao] = useState("");
 
-    const [mensagemErroNome, setMensagemErroNome] = useState(false);
-    const [mensagemErroComissao, setMensagemErroComissao] = useState(false);
-    const [mensagemSucessoNome, setMensagemSucessoNome] = useState(false);
+    const [mensagemErroNome, setMensagemErroNome] = useState<string | null>(
+        null,
+    );
+    const [mensagemErroComissao, setMensagemErroComissao] = useState<
+        string | null
+    >(null);
+
+    const [mensagemSucessoNome, setMensagemSucessoNome] = useState(true);
     const [mensagemSucessoComissao, setMensagemSucessoComissao] =
-        useState(false);
+        useState(true);
 
-    const nomeValido = nome.length > 1;
-    const comissaoValida = comissao !== "";
+    const validaCampoNome = () => {
+        const resultadoCampoNome = campoObrigatorio(nome);
+        setMensagemErroNome(resultadoCampoNome);
+    };
 
-    const validaCampo = () => {
-        if (!nomeValido) {
-            setMensagemErroNome(true);
-            setMensagemSucessoNome(false);
-            setTimeout(() => {
-                setMensagemErroNome(false);
-            }, 3000);
-        } else if (nomeValido) {
-            setMensagemSucessoNome(true);
-        }
-
-        if (!comissaoValida) {
-            setMensagemErroComissao(true);
-            setMensagemSucessoComissao(false);
-            setTimeout(() => {
-                setMensagemErroComissao(false);
-            }, 3000);
-        } else if (comissaoValida) {
-            setMensagemSucessoComissao(true);
-        }
+    const validaCampoComissao = () => {
+        const resultadoCampoComissao = campoObrigatorio(comissao);
+        setMensagemErroComissao(resultadoCampoComissao);
     };
 
     const cadastrarMecanico = () => {
-        validaCampo();
+        validaCampoNome();
+        validaCampoComissao();
     };
 
     return (
@@ -68,22 +60,24 @@ export default function CadastroMecPage() {
                         onChange={setNome}
                         type="text"
                     />
-
                     {mensagemErroNome && (
                         <div className={styles.containerMensagem}>
                             <CircleAlert size={14} color="red" />
                             <span className={styles.mensagemErro}>
-                                O nome do mecânico é obrigatório com no mínimo 2
-                                letras.
+                                {mensagemErroNome}
                             </span>
                         </div>
                     )}
-                    {mensagemSucessoNome && (
-                        <div className={styles.containerMensagem}>
-                            <CircleCheckBig size={14} color="green" />
-                            <span className={styles.mensagemSucesso}>Ok.</span>
-                        </div>
-                    )}
+                    {mensagemErroNome === null &&
+                        nome !== "" &&
+                        mensagemSucessoNome && (
+                            <div className={styles.containerMensagem}>
+                                <CircleCheckBig size={14} color="green" />
+                                <span className={styles.mensagemSucesso}>
+                                    Ok.
+                                </span>
+                            </div>
+                        )}
                 </div>
 
                 <div className={styles.containerCampo}>
@@ -94,22 +88,26 @@ export default function CadastroMecPage() {
                         onChange={setComissao}
                         type="number"
                     />
+
                     {mensagemErroComissao && (
                         <div className={styles.containerMensagem}>
                             <CircleAlert size={14} color="red" />
                             <span className={styles.mensagemErro}>
-                                A comissão do mecânico é obrigatória.
+                                {mensagemErroComissao}
                             </span>
                         </div>
                     )}
 
-                    {mensagemSucessoComissao && (
-                        <div className={styles.containerMensagem}>
-                            <span className={styles.mensagemSucesso}>
-                                <CircleCheckBig size={14} color="green" /> Ok.
-                            </span>
-                        </div>
-                    )}
+                    {mensagemErroComissao === null &&
+                        comissao !== "" &&
+                        mensagemSucessoComissao && (
+                            <div className={styles.containerMensagem}>
+                                <span className={styles.mensagemSucesso}>
+                                    <CircleCheckBig size={14} color="green" />{" "}
+                                    Ok.
+                                </span>
+                            </div>
+                        )}
                 </div>
                 <Botao
                     icone={Check}
