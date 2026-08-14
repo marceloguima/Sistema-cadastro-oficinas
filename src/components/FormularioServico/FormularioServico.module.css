@@ -1,0 +1,26 @@
+.formulario {
+  width: 100%;
+  max-width: 520px;
+  background: var(--cor-painel);
+  padding: var(--espaco-md);
+  border: var(--borda-padrao);
+  border-radius: var(--raio-borda);
+  box-shadow: var(--sombra-padrao);
+}
+
+.dataValor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-sm);
+}
+
+@media (min-width: 640px) {
+  .formulario {
+    padding: var(--espaco-lg);
+  }
+
+  .dataValor {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-md);
+  }
+}

@@ -58,6 +58,7 @@ export class Servico {
         this.validarTexto(valor, "veículo");
         this._veiculo = valor;
     }
+   
 
     get preco(): number {
         return this._preco;

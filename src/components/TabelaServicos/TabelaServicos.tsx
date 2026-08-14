@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Servico } from "@/domain/Servico";
 import { formatarMoeda } from "@/utils/formatarMoeda";
 import styles from "./TabelaServicos.module.css";
@@ -8,14 +9,12 @@ import { Trash2, Pen } from "lucide-react";
 
 interface TabelaServicosProps {
     servicos: Servico[];
-    onClickDelet: (servico:Servico) => void;
-    onClickEdit: (servico: Servico) => void;
+    onClickDelet: (servico: Servico) => void;
 }
 
 export function TabelaServicos({
     servicos,
     onClickDelet,
-    onClickEdit,
 }: TabelaServicosProps) {
     return (
         <table className={styles.tabela}>
@@ -47,13 +46,13 @@ export function TabelaServicos({
                             >
                                 <Trash2 size={16} />
                             </button>
-                            <button
-                                type="button"
+                            <Link
+                                href={`/servicos/editar/${servico.id}`}
                                 className={styles.btnEditar}
-                                onClick={() => onClickEdit(servico)}
+                                aria-label="Editar serviço"
                             >
                                 <Pen size={16} />
-                            </button>
+                            </Link>
                         </td>
                     </tr>
                 ))}

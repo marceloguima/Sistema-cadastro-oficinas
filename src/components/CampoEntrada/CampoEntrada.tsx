@@ -12,6 +12,7 @@ interface CampoEntradaProps {
   value: string;
   onChange: (valor: string) => void;
   onBlur?: () => void;
+  obrigatorio?: boolean;
   type?: string;
   options?: Opcao[];
   erro?: string | null;
@@ -23,15 +24,19 @@ export function CampoEntrada({
   value,
   onChange,
   onBlur,
+  obrigatorio = false,
   type = "text",
   options = [],
   erro,
 }: CampoEntradaProps) {
   return (
     <div className={styles.campo}>
-      <label className={styles.label}>{label}</label>
+      <label className={styles.label}>
+        {label}
+        {obrigatorio && <span className={styles.obrigatorio}> *</span>}
+      </label>
       {type === "select" ? (
-        <select className={`${styles.input} ${erro ? styles.inputComErro : ""}`} value={value} onChange={(e) => onChange(e.target.value)}>
+        <select className={`${styles.input} ${erro ? styles.inputComErro : ""}`} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-required={obrigatorio}>
           <option value="">{placeholder || "Selecione uma opção"}</option>
           {options.map((opcao) => (
             <option key={opcao.value} value={opcao.value}>
@@ -47,6 +52,7 @@ export function CampoEntrada({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
+          aria-required={obrigatorio}
         />
       )}
       <div className={styles.containerMensagem}>

@@ -25,10 +25,7 @@ export default function ServicosPage() {
         setServicoParaApagar(null);
     };
 
-    const editarServico = () => {
-        alert("deletando");
-        console.log("deletando");
-    };
+   
     return (
         <main className="container">
             <ContainerCardsTotais />
@@ -36,12 +33,11 @@ export default function ServicosPage() {
             <TabelaServicos
                 servicos={servicosMock}
                 onClickDelet={setServicoParaApagar}
-                onClickEdit={editarServico}
             />
             {servicoParaApagar && (
                 <ModalConfirmacao
                     titulo="Deletar serviço"
-                    mensagem={`Apagar o serviço "${servicoParaApagar.tipoServico}" do veículo "${servicoParaApagar.veiculo}"?`}
+                    mensagem={`Tem certeza que quer apagar o serviço "${servicoParaApagar.tipoServico} do veículo  "${servicoParaApagar.veiculo}"?`}
                     onConfirmar={confirmarApagar}
                     onCancelar={cancelarApagar}
                 />
