@@ -1,7 +1,6 @@
 .campo {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-xs);
   width: 100%;
 }
 
@@ -9,7 +8,7 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--cor-texto);
-  padding: var(--espaco-xs);
+  padding:0 0 0 var(--espaco-xs);
 }
 
 .input {
@@ -24,10 +23,39 @@
   transition: border-color 0.15s ease;
 }
 
+.inputComErro{
+  border: solid 1px red;
+}
+
+.containerMensagem{
+  height: 18px;
+  display: flex;
+  color: red;
+  margin-top: 1px;
+}
+
+.mensagemErro{
+  font-size: .8rem;
+  display: flex;
+}
+
+
+
 .input::placeholder {
   color: var(--cor-texto-suave);
 }
 
 .input:focus {
   border-color: var(--cor-primaria);
+}
+
+
+.erro{
+  color: red;
+  font-size: .8rem;
+}
+
+.sucesso{
+  color: green;
+  font-size: .8rem;
 }

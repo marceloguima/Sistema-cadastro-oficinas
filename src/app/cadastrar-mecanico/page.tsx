@@ -1,120 +1,73 @@
 "use client";
 
-// componente
+// hooks
+import { useCampoObrigatorio } from "../../../hooks/useCampoObrigatorio";
+
+// componentes
 import { CampoEntrada } from "@/components/CampoEntrada/CampoEntrada";
 import { Botao } from "@/components/Botao/Botao";
 import { ContainerCardsTotais } from "@/components/ContainerCardTotais/ContainerCardsTotais";
+
+// domínio
+import { Mecanico } from "@/domain/Mecanico";
 
 // css
 import styles from "./cadastro-mecanico.module.css";
 
 // icones
-import { Check, CircleAlert, CircleCheckBig } from "lucide-react";
-
-import { useState } from "react";
-import { campoObrigatorio } from "@/utils/Validacoes";
+import { Check } from "lucide-react";
 
 export default function CadastroMecPage() {
-    const [nome, setNome] = useState("");
-    const [comissao, setComissao] = useState("");
+  const nome = useCampoObrigatorio();
+  const comissao = useCampoObrigatorio();
 
-    const [mensagemErroNome, setMensagemErroNome] = useState<string | null>(
-        null,
-    );
-    const [mensagemErroComissao, setMensagemErroComissao] = useState<
-        string | null
-    >(null);
+  const cadastrarMecanico = () => {
+    nome.aoPerderFoco();
+    comissao.aoPerderFoco();
 
-    const [mensagemSucessoNome, setMensagemSucessoNome] = useState(true);
-    const [mensagemSucessoComissao, setMensagemSucessoComissao] =
-        useState(true);
+    if (nome.erro || comissao.erro) {
+      return;
+    }
 
-    const validaCampoNome = () => {
-        const resultadoCampoNome = campoObrigatorio(nome);
-        setMensagemErroNome(resultadoCampoNome);
-    };
+    try {
+      const novoMecanico = new Mecanico(nome.valor, Number(comissao.valor));
+      console.log("Mecânico criado:", novoMecanico);
+    } catch (erro) {
+      if (erro instanceof Error) {
+        alert(erro.message);
+      }
+    }
+  };
 
-    const validaCampoComissao = () => {
-        const resultadoCampoComissao = campoObrigatorio(comissao);
-        setMensagemErroComissao(resultadoCampoComissao);
-    };
+  return (
+    <main className="container">
+      <ContainerCardsTotais />
 
-    const cadastrarMecanico = () => {
-        validaCampoNome();
-        validaCampoComissao();
-    };
+      <h1>Cadastro de mecânicos</h1>
 
-    return (
-        // estilos global pro container, pois todas as paginas que contem container usa mesmo estilo.
-        <main className="container">
-            <ContainerCardsTotais />
+      <form className={styles.formularioMecanico}>
+        <CampoEntrada
+          label="Nome"
+          placeholder="Nome do mecânico"
+          value={nome.valor}
+          onChange={nome.setValor}
+          onBlur={nome.aoPerderFoco}
+          erro={nome.erro}
+          type="text"
+        />
 
-            <h1>Cadastro de mecânicos</h1>
+        <CampoEntrada
+          label="Comissão"
+          placeholder="Comissão do mecânico"
+          value={comissao.valor}
+          onChange={comissao.setValor}
+          onBlur={comissao.aoPerderFoco}
+          erro={comissao.erro}
+          type="number"
+        />
 
-            <form className={styles.formularioMecanico}>
-                <div className={styles.containerCampo}>
-                    <CampoEntrada
-                        label="Nome"
-                        placeholder="Nome do mecânico"
-                        value={nome}
-                        onChange={setNome}
-                        type="text"
-                    />
-                    {mensagemErroNome && (
-                        <div className={styles.containerMensagem}>
-                            <CircleAlert size={14} color="red" />
-                            <span className={styles.mensagemErro}>
-                                {mensagemErroNome}
-                            </span>
-                        </div>
-                    )}
-                    {mensagemErroNome === null &&
-                        nome !== "" &&
-                        mensagemSucessoNome && (
-                            <div className={styles.containerMensagem}>
-                                <CircleCheckBig size={14} color="green" />
-                                <span className={styles.mensagemSucesso}>
-                                    Ok.
-                                </span>
-                            </div>
-                        )}
-                </div>
-
-                <div className={styles.containerCampo}>
-                    <CampoEntrada
-                        label="Comissão"
-                        placeholder="Comissão do mecânico"
-                        value={comissao}
-                        onChange={setComissao}
-                        type="number"
-                    />
-
-                    {mensagemErroComissao && (
-                        <div className={styles.containerMensagem}>
-                            <CircleAlert size={14} color="red" />
-                            <span className={styles.mensagemErro}>
-                                {mensagemErroComissao}
-                            </span>
-                        </div>
-                    )}
-
-                    {mensagemErroComissao === null &&
-                        comissao !== "" &&
-                        mensagemSucessoComissao && (
-                            <div className={styles.containerMensagem}>
-                                <span className={styles.mensagemSucesso}>
-                                    <CircleCheckBig size={14} color="green" />{" "}
-                                    Ok.
-                                </span>
-                            </div>
-                        )}
-                </div>
-                <Botao
-                    icone={Check}
-                    texto="Salvar"
-                    onClick={cadastrarMecanico}
-                />
-            </form>
-        </main>
-    );
+        <Botao icone={Check} texto="Salvar" onClick={cadastrarMecanico} />
+      </form>
+    </main>
+  );
 }

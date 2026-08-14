@@ -41,15 +41,6 @@
   gap: 5px;
 }
 
-.mensagemErro{
-  color: red;
-  font-size: .8rem;
-}
-
-.mensagemSucesso{
-  color: green;
-  font-size: .8rem;
-}
 /* 
 @media (min-width: 768px) {
   .container {

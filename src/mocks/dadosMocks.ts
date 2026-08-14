@@ -9,11 +9,10 @@ export const mecanicosMock: Mecanico[] = [jeferson, joao];
 
 // Serviços de exemplo, usando os mecânicos acima
 export const servicosMock: Servico[] = [
-  new Servico(jeferson, "Troca de correia dentada", 220, new Date("2026-07-20")),
-  new Servico(jeferson, "Troca de correia alternador", 80, new Date("2026-07-20")),
-  new Servico(joao, "Troca de embreagem", 480, new Date("2026-07-20")),
-  new Servico(jeferson, "Troca de correia dentada", 220, new Date("2026-07-20")),
-  new Servico(joao, "Troca de correia dentada", 220, new Date("2026-07-20")),
-  new Servico(jeferson, "Troca de correia dentada", 220, new Date("2026-07-20")),
-  new Servico(joao, "Troca de rolamento", 80, new Date("2026-07-21"))
+  new Servico(jeferson, "Troca de correia dentada","Celta preto seu joão", 220, new Date("2026-07-20")),
+  new Servico(jeferson, "Troca de correia alternador", "Celta preto seu joão", 80, new Date("2026-07-20")),
+  new Servico(joao, "Troca de embreagem", "Palio branco Zé", 480, new Date("2026-07-20")),
+  new Servico(jeferson, "Troca de correia dentada", "Gol prata Neto", 220, new Date("2026-07-20")),
+  new Servico(joao, "Troca de correia dentada", "Uno vermelho Dona Rita", 220, new Date("2026-07-20")),
+  new Servico(jeferson, "Troca de correia dentada", "Strada branca Alex", 220, new Date("2026-07-20")),
 ];
