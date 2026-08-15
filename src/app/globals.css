@@ -19,18 +19,18 @@ body {
   min-height: 100vh;
   padding: var(--espaco-lg) var(--espaco-md);
   padding-top: calc(var(--espaco-lg) + 56px);
+  padding-bottom: var(--espaco-xl);
   background: var(--cor-fundo);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-
-
 @media (min-width: 768px) {
   .container {
     margin-left: 240px;
     padding-top: var(--espaco-xl);
+    padding-bottom: 60px;
     align-items: center;
     justify-content: flex-start;
     gap: var(--espaco-xl);
@@ -44,6 +44,7 @@ body {
   --cor-texto-suave: #6b7280;
   --cor-painel: #ffffff;
   --cor-borda: #e5e7eb;
+  --cor-borda-menu: #cacaca;
   --cor-primaria: #2563eb;
   --cor-primaria-texto: #ffffff;
   --cor-primaria-hover: #1d4ed8;
@@ -62,10 +63,9 @@ body {
 
   /* bordas */
   --borda-padrao: 1px solid #d3d3d3;
-  
+
 
   /* sombras */
-  --sombra-padrao:3px 3px 8px #0000002d;
-  --sombra-sidebar:2px 0 12px #00000021;
+  --sombra-padrao: 3px 3px 8px #0000002d;
+  --sombra-sidebar: 2px 0 12px #00000021;
 }
-

@@ -4,8 +4,14 @@ import { Servico } from "@/domain/Servico";
 // Técnicos de exemplo
 export const jeferson = new Tecnico("Jeferson", "Mecânico", 60);
 export const joao = new Tecnico("João", "Eletricista", 40);
+export const Marcos = new Tecnico("Marcos", "Mecânico", 60);
+export const Cleber = new Tecnico("Cleber", "Eletricista", 40);
+export const Gideao = new Tecnico("Gideão", "Mecânico", 60);
+export const Lucas = new Tecnico("Lucas", "Eletricista", 40);
+export const Davi = new Tecnico("Davi", "Mecânico", 60);
+export const Neto = new Tecnico("Neto", "Eletricista", 40);
 
-export const tecnicosMock: Tecnico[] = [jeferson, joao];
+export const tecnicosMock: Tecnico[] = [jeferson, joao, Marcos, Cleber, Gideao, Lucas, Davi, Neto];
 
 // Serviços de exemplo, usando os técnicos acima
 export const servicosMock: Servico[] = [

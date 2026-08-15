@@ -4,7 +4,6 @@
   background: var(--cor-painel);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-borda);
-  overflow: hidden;
 }
 
 .tabela thead {

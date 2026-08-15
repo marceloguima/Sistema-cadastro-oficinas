@@ -1,18 +1,25 @@
 "use client";
 
-import Link from "next/link";
 import { Pen, Trash2 } from "lucide-react";
-
 import { Servico } from "@/domain/Servico";
 import { formatarMoeda } from "@/utils/formatarMoeda";
+import { MenuAcoes } from "@/components/MenuAcoes/MenuAcoes";
 import tabelaStyles from "@/components/Tabela/Tabela.module.css";
 import styles from "./TabelaServicos.module.css";
 
+/**
+ * Propriedades aceitas pelo componente `TabelaServicos`.
+ */
 interface TabelaServicosProps {
+    /** Lista de serviços a serem listados na tabela */
     servicos: Servico[];
+    /** Callback disparado para solicitar exclusão do serviço (abre confirmação) */
     onClickDelet: (servico: Servico) => void;
 }
 
+/**
+ * Tabela de serviços com menu de 3 pontinhos contendo 2 opções: Editar e Apagar.
+ */
 export function TabelaServicos({
     servicos,
     onClickDelet,
@@ -45,21 +52,22 @@ export function TabelaServicos({
                         </td>
                         <td data-label="Ações">
                             <div className={styles.acoes}>
-                                <button
-                                    type="button"
-                                    className={styles.btnApagar}
-                                    onClick={() => onClickDelet(servico)}
-                                    aria-label="Excluir serviço"
-                                >
-                                    <Trash2 size={14} />
-                                </button>
-                                <Link
-                                    href={`/servicos/editar/${servico.id}`}
-                                    className={styles.btnEditar}
-                                    aria-label="Editar serviço"
-                                >
-                                    <Pen size={14} />
-                                </Link>
+                                <MenuAcoes
+                                    ariaLabel={`Opções para o serviço ${servico.tipoServico}`}
+                                    itens={[
+                                        {
+                                            label: "Editar",
+                                            icone: Pen,
+                                            href: `/servicos/editar/${servico.id}`,
+                                        },
+                                        {
+                                            label: "Apagar",
+                                            icone: Trash2,
+                                            onClick: () => onClickDelet(servico),
+                                            variante: "perigo",
+                                        },
+                                    ]}
+                                />
                             </div>
                         </td>
                     </tr>

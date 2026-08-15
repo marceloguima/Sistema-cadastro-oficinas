@@ -1,45 +1,81 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 
+import { Tecnico } from "@/domain/Tecnico";
 import { tecnicosMock } from "@/mocks/dadosMocks";
-import tabelaStyles from "@/components/Tabela/Tabela.module.css";
+import { TabelaTecnicos } from "@/components/TabelaTecnicos/TabelaTecnicos";
+import { ModalConfirmacao } from "@/components/ModalConfirmacao/ModalConfirmacao";
 import styles from "./tecnicos.module.css";
 
+/**
+ * Página de listagem e gestão de técnicos.
+ * Utiliza o componente TabelaTecnicos com o menu de 3 pontinhos flutuante e o ModalConfirmacao para exclusões.
+ */
 export default function TecnicosPage() {
+    // Lista de técnicos controlada em estado local
+    const [tecnicos, setTecnicos] = useState<Tecnico[]>(tecnicosMock);
+
+    // Estado do técnico selecionado para exclusão
+    const [tecnicoParaApagar, setTecnicoParaApagar] = useState<Tecnico | null>(null);
+
+    /**
+     * Confirma a exclusão do técnico e remove da lista.
+     */
+    const confirmarApagarTecnico = () => {
+        if (!tecnicoParaApagar) return;
+
+        setTecnicos((atuais) =>
+            atuais.filter((item) => item.id !== tecnicoParaApagar.id),
+        );
+
+        setTecnicoParaApagar(null);
+    };
+
+    /**
+     * Cancela a exclusão do técnico.
+     */
+    const cancelarApagarTecnico = () => {
+        setTecnicoParaApagar(null);
+    };
+
     return (
         <main className="container">
+            {/* Cabeçalho da página */}
             <div className={styles.cabecalho}>
                 <div>
                     <h1>Técnicos</h1>
-                    <p>{tecnicosMock.length} cadastrados</p>
+                    <p>{tecnicos.length} cadastrados</p>
                 </div>
 
-                <Link href="/cadastrar-tecnico" className={styles.botaoCadastrar}>
+                <Link
+                    href="/cadastrar-tecnico"
+                    className={styles.botaoCadastrar}
+                >
                     <UserPlus size={18} aria-hidden="true" />
                     Cadastrar técnico
                 </Link>
             </div>
 
+            {/* Tabela de técnicos com menu de 3 pontinhos (Visualizar serviços, Editar, Apagar) */}
             <div className={styles.tabelaContainer}>
-                <table className={tabelaStyles.tabela}>
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Função</th>
-                            <th>Comissão</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {tecnicosMock.map((tecnico) => (
-                            <tr key={tecnico.id}>
-                                <td data-label="Nome">{tecnico.nome}</td>
-                                <td data-label="Função">{tecnico.funcao}</td>
-                                <td data-label="Comissão">{tecnico.comissao}%</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <TabelaTecnicos
+                    tecnicos={tecnicos}
+                    onApagar={setTecnicoParaApagar}
+                />
             </div>
+
+            {/* Modal de confirmação reutilizado para exclusão segura */}
+            {tecnicoParaApagar && (
+                <ModalConfirmacao
+                    titulo="Excluir técnico"
+                    mensagem={`Tem certeza que deseja apagar o técnico "${tecnicoParaApagar.nome}" (${tecnicoParaApagar.funcao})?`}
+                    onConfirmar={confirmarApagarTecnico}
+                    onCancelar={cancelarApagarTecnico}
+                />
+            )}
         </main>
     );
 }

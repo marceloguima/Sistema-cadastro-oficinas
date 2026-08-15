@@ -1,0 +1,134 @@
+.container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Quando o menu está aberto, eleva o z-index do elemento acima de todas as outras linhas da tabela */
+.containerAberto {
+  z-index: 100;
+}
+
+.botaoTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--raio-borda);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-painel);
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.botaoTrigger:hover {
+  background: #f1f5f9;
+  color: var(--cor-texto);
+  border-color: #cbd5e1;
+}
+
+.botaoAtivo {
+  background: #e2e8f0;
+  color: var(--cor-texto);
+  border-color: #94a3b8;
+}
+
+/* Posição padrão: abre para baixo */
+.menuFlutuante {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 100;
+  min-width: 175px;
+  background: var(--cor-painel);
+  border: 1px solid var(--cor-borda-menu);
+  border-radius: var(--raio-borda);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: surgirMenu 0.12s ease-out;
+}
+
+.setaMenu {
+  width: 15px;
+  height: 15px;
+  position: absolute;
+  transform: rotate(45deg);
+  border-top: solid 1px var(--cor-borda-menu);
+  border-left: solid 1px var(--cor-borda-menu);
+  bottom: 91%;
+  left: 50%;
+  margin-left: -7px;
+  background-color: var(--cor-painel);
+}
+
+/* Posição quando está perto do fim da tela/tabela: abre para cima automaticamente */
+.menuFlutuanteCima {
+  top: auto;
+  bottom: calc(100% + 4px);
+  animation: surgirMenuCima 0.12s ease-out;
+}
+
+@keyframes surgirMenu {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes surgirMenuCima {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.itemPadrao {
+  color: var(--cor-texto);
+}
+
+.itemPadrao:hover {
+  background: #f1f5f9;
+  color: var(--cor-primaria);
+}
+
+.itemPerigo {
+  color: #dc2626;
+}
+
+.itemPerigo:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
