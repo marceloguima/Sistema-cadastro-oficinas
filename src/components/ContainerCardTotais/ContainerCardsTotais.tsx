@@ -27,9 +27,9 @@ export function ContainerCardsTotais () {
                     valor={50}
                 />
                 <CardTotais
-                classVariante={styles.caixaMecanico}
+                classVariante={styles.caixaTecnico}
                     icone={Wrench}
-                    descricao="Caixa Dos mecanicos"
+                    descricao="Caixa dos técnicos"
                     valor={50}
                 />
             </div>

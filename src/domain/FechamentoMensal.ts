@@ -1,15 +1,15 @@
-import { Mecanico } from "./Mecanico";
+import { Tecnico } from "./Tecnico";
 
 export class FechamentoMensal {
     id: string;
-    private _mecanico: Mecanico;
+    private _tecnico: Tecnico;
     private _mes: number;
     private _ano: number;
     private _totalServicos: number;
     private _totalComissao: number;
 
     constructor(
-        mecanico: Mecanico,
+        tecnico: Tecnico,
         mes: number,
         ano: number,
         totalServicos: number,
@@ -17,8 +17,7 @@ export class FechamentoMensal {
         id: string = crypto.randomUUID(),
     ) {
         this.id = id;
-        this._mecanico = mecanico;
-
+        this._tecnico = tecnico;
         this.validarMes(mes);
         this._mes = mes;
         this.validarAno(ano);
@@ -31,11 +30,10 @@ export class FechamentoMensal {
 
     private validarMes(valor: number): void {
         if (valor > 12 || valor < 1) {
-            throw new Error(
-                "O valor do mes precisa ser maior que zero e menor que treze.",
-            );
+            throw new Error("O valor do mês precisa estar entre um e doze.");
         }
     }
+
     private validarAno(valor: number): void {
         if (valor < 0) {
             throw new Error("O valor do ano não pode ser negativo.");
@@ -44,20 +42,18 @@ export class FechamentoMensal {
 
     private validarTotalServicos(valor: number): void {
         if (valor < 0) {
-            throw new Error("O valor do serviço não pode ser negativo.");
+            throw new Error("O valor dos serviços não pode ser negativo.");
         }
     }
 
     private validarTotalComissao(valor: number): void {
-        if (valor < 0 || valor > 100) {
-            throw new Error(
-                "O valor da comissão não pode ser negativo e nem maior que 100.",
-            );
+        if (valor < 0) {
+            throw new Error("O valor da comissão não pode ser negativo.");
         }
     }
 
-    get mecanico(): Mecanico {
-        return this._mecanico;
+    get tecnico(): Tecnico {
+        return this._tecnico;
     }
 
     get mes(): number {

@@ -15,7 +15,6 @@ interface PageProps {
 }
 
 export default function EditarServicoPage({ params }: PageProps) {
-    // O id vindo da URL identifica qual serviço deve iniciar o formulário.
     const { id } = use(params);
     const servico = servicosMock.find((item) => item.id === id);
 
@@ -29,9 +28,8 @@ export default function EditarServicoPage({ params }: PageProps) {
     }
 
     const salvarEdicao = (dados: DadosFormularioServico) => {
-        // O mesmo id é preservado para caracterizar uma atualização, não um novo serviço.
         const servicoAtualizado = new Servico(
-            dados.mecanico,
+            dados.tecnico,
             dados.tipoServico,
             dados.veiculo,
             dados.preco,

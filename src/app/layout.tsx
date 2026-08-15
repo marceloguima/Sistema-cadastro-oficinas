@@ -6,7 +6,7 @@ import { Sidebar } from "@/components/Sidebar/Sidebar";
 
 export const metadata: Metadata = {
     title: "Oficina Comissão",
-    description: "Sistema de controle de comissão de mecânicos",
+    description: "Sistema de controle de comissão de técnicos",
 };
 
 export default function RootLayout({

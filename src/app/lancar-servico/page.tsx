@@ -8,11 +8,10 @@ import {
 import { Servico } from "@/domain/Servico";
 
 export default function LancarServicoPage() {
-    // Enquanto não houver persistência, o serviço criado é exibido no console.
     const salvarServico = (dados: DadosFormularioServico) => {
         try {
             const novoServico = new Servico(
-                dados.mecanico,
+                dados.tecnico,
                 dados.tipoServico,
                 dados.veiculo,
                 dados.preco,

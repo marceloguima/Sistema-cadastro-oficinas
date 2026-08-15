@@ -1,0 +1,50 @@
+.cabecalho {
+  width: min(100%, 880px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-md);
+}
+
+.cabecalho h1 {
+  color: var(--cor-texto);
+  font-size: 28px;
+}
+
+.cabecalho p {
+  margin-top: var(--espaco-xs);
+  color: var(--cor-texto-suave);
+}
+
+.botaoCadastrar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+  min-height: 40px;
+  padding: 0 var(--espaco-md);
+  border-radius: var(--raio-borda);
+  background: var(--cor-primaria);
+  color: var(--cor-primaria-texto);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.botaoCadastrar:hover {
+  background: var(--cor-primaria-hover);
+}
+
+.tabelaContainer {
+  width: min(100%, 880px);
+}
+
+@media (max-width: 560px) {
+  .cabecalho {
+    flex-direction: column;
+  }
+
+  .botaoCadastrar {
+    width: 100%;
+    justify-content: center;
+  }
+}

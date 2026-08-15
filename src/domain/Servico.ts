@@ -1,17 +1,16 @@
-import { Mecanico } from "./Mecanico";
+import { Tecnico } from "./Tecnico";
 
 export class Servico {
     id: string;
-    mecanico: Mecanico;
+    tecnico: Tecnico;
     private _tipoServico: string;
     private _veiculo: string;
     placa?: string;
-
     private _preco: number;
     data: Date;
 
     constructor(
-        mecanico: Mecanico,
+        tecnico: Tecnico,
         tipoServico: string,
         veiculo: string,
         preco: number,
@@ -20,7 +19,7 @@ export class Servico {
         id: string = crypto.randomUUID(),
     ) {
         this.id = id;
-        this.mecanico = mecanico;
+        this.tecnico = tecnico;
         this.validarTexto(tipoServico, "tipo de serviço");
         this._tipoServico = tipoServico;
         this.validarTexto(veiculo, "veículo");
@@ -32,7 +31,7 @@ export class Servico {
     }
 
     private validarTexto(valor: string, nomeCampo: string): void {
-        if (valor.trim() === "") {
+        if (!valor.trim()) {
             throw new Error(`O campo ${nomeCampo} é obrigatório.`);
         }
     }
@@ -46,6 +45,7 @@ export class Servico {
     get tipoServico(): string {
         return this._tipoServico;
     }
+
     set tipoServico(valor: string) {
         this.validarTexto(valor, "tipo de serviço");
         this._tipoServico = valor;
@@ -54,15 +54,16 @@ export class Servico {
     get veiculo(): string {
         return this._veiculo;
     }
+
     set veiculo(valor: string) {
         this.validarTexto(valor, "veículo");
         this._veiculo = valor;
     }
-   
 
     get preco(): number {
         return this._preco;
     }
+
     set preco(valor: number) {
         this.validarPreco(valor);
         this._preco = valor;

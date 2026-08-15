@@ -5,9 +5,9 @@ import { Check } from "lucide-react";
 
 import { Botao } from "@/components/Botao/Botao";
 import { CampoEntrada } from "@/components/CampoEntrada/CampoEntrada";
-import { Mecanico } from "@/domain/Mecanico";
+import { Tecnico } from "@/domain/Tecnico";
 import { Servico } from "@/domain/Servico";
-import { mecanicosMock } from "@/mocks/dadosMocks";
+import { tecnicosMock } from "@/mocks/dadosMocks";
 import { campoObrigatorio } from "@/utils/Validacoes";
 import styles from "./FormularioServico.module.css";
 
@@ -15,7 +15,7 @@ export interface DadosFormularioServico {
     tipoServico: string;
     veiculo: string;
     placa?: string;
-    mecanico: Mecanico;
+    tecnico: Tecnico;
     preco: number;
     data: Date;
 }
@@ -29,7 +29,6 @@ interface FormularioServicoProps {
 
 type ErrosFormulario = Record<string, string | null>;
 
-/** Retorna a data local no formato exigido por um campo HTML do tipo date. */
 function dataAtualParaCampo(): string {
     const hoje = new Date();
     const ano = hoje.getFullYear();
@@ -39,22 +38,17 @@ function dataAtualParaCampo(): string {
     return `${ano}-${mes}-${dia}`;
 }
 
-/**
- * Formulário compartilhado pelos fluxos de lançamento e edição de serviços.
- * A página que o utiliza decide como persistir os dados recebidos em onSalvar.
- */
 export function FormularioServico({
     servico,
     textoBotao,
     preencherDataAtual = false,
     onSalvar,
 }: FormularioServicoProps) {
-    // Quando existe um serviço, os estados iniciam com seus valores para edição.
     const [tipoServico, setTipoServico] = useState(servico?.tipoServico ?? "");
     const [veiculo, setVeiculo] = useState(servico?.veiculo ?? "");
     const [placa, setPlaca] = useState(servico?.placa ?? "");
-    const [mecanico, setMecanico] = useState<Mecanico | null>(
-        servico?.mecanico ?? null,
+    const [tecnico, setTecnico] = useState<Tecnico | null>(
+        servico?.tecnico ?? null,
     );
     const [preco, setPreco] = useState(servico ? String(servico.preco) : "");
     const [data, setData] = useState(
@@ -62,7 +56,6 @@ export function FormularioServico({
     );
     const [erros, setErros] = useState<ErrosFormulario>({});
 
-    // A data é definida no navegador para refletir o dia local de quem usa o sistema.
     useEffect(() => {
         if (!servico && preencherDataAtual) {
             setData(dataAtualParaCampo());
@@ -76,12 +69,11 @@ export function FormularioServico({
     const salvar = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        // A validação é feita antes de chamar a página, que só recebe dados válidos.
         const precoNumerico = Number(preco);
         const novosErros = {
             tipoServico: campoObrigatorio(tipoServico),
             veiculo: campoObrigatorio(veiculo),
-            mecanico: mecanico ? null : "Selecione um mecânico.",
+            tecnico: tecnico ? null : "Selecione um técnico.",
             preco: !preco.trim()
                 ? "Este campo é obrigatório."
                 : !Number.isFinite(precoNumerico) || precoNumerico <= 0
@@ -92,7 +84,7 @@ export function FormularioServico({
 
         setErros(novosErros);
 
-        if (Object.values(novosErros).some(Boolean) || !mecanico) {
+        if (Object.values(novosErros).some(Boolean) || !tecnico) {
             return;
         }
 
@@ -100,7 +92,7 @@ export function FormularioServico({
             tipoServico,
             veiculo,
             placa: placa.trim() || undefined,
-            mecanico,
+            tecnico,
             preco: precoNumerico,
             data: new Date(data),
         });
@@ -140,22 +132,22 @@ export function FormularioServico({
             />
 
             <CampoEntrada
-                label="Mecânico"
-                placeholder="Selecione o mecânico"
+                label="Técnico"
+                placeholder="Selecione o técnico"
                 type="select"
-                value={mecanico?.id ?? ""}
+                value={tecnico?.id ?? ""}
                 obrigatorio
-                onChange={(idMecanico) => {
-                    const selecionado = mecanicosMock.find(
-                        (item) => item.id === idMecanico,
+                onChange={(idTecnico) => {
+                    const selecionado = tecnicosMock.find(
+                        (item) => item.id === idTecnico,
                     );
-                    setMecanico(selecionado ?? null);
-                    limparErro("mecanico");
+                    setTecnico(selecionado ?? null);
+                    limparErro("tecnico");
                 }}
-                erro={erros.mecanico}
-                options={mecanicosMock.map((item) => ({
+                erro={erros.tecnico}
+                options={tecnicosMock.map((item) => ({
                     value: item.id,
-                    label: item.nome,
+                    label: `${item.nome} - ${item.funcao}`,
                 }))}
             />
 
