@@ -1,11 +1,11 @@
 "use client";
 
-import { ContainerCardsTotais } from "@/components/ContainerCardTotais/ContainerCardsTotais";
 import {
     DadosFormularioServico,
     FormularioServico,
 } from "@/components/FormularioServico/FormularioServico";
 import { Servico } from "@/domain/Servico";
+import { Cabecalho } from "@/components/Cabecalho/Cabecalho";
 
 export default function LancarServicoPage() {
     const salvarServico = (dados: DadosFormularioServico) => {
@@ -29,8 +29,7 @@ export default function LancarServicoPage() {
 
     return (
         <main className="container">
-            <ContainerCardsTotais />
-            <h1>Lançamentos de serviços</h1>
+            <Cabecalho href="/servicos" label="Voltar para serviços do mês" titulo="Lançamentos de serviços" descricao="Preencha os dados abaixo" />
             <FormularioServico
                 textoBotao="Salvar"
                 preencherDataAtual

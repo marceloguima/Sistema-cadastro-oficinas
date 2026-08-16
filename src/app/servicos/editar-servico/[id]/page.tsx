@@ -1,6 +1,9 @@
 "use client";
 
 import { use } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import styles from "./editar-servico.module.css";
 
 import { ContainerCardsTotais } from "@/components/ContainerCardTotais/ContainerCardsTotais";
 import {
@@ -44,7 +47,13 @@ export default function EditarServicoPage({ params }: PageProps) {
     return (
         <main className="container">
             <ContainerCardsTotais />
-            <h1>Editar serviço</h1>
+            <div className={styles.cabecalho}>
+                <Link href={`/servicos/visualizar-servicos-do-tecnico/${servico.tecnico.id}`} className={styles.linkVoltar}>
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    Voltar para serviços do {servico.tecnico.nome}
+                </Link>
+                <h1>Editar serviço</h1>
+            </div>
             <FormularioServico
                 servico={servico}
                 textoBotao="Salvar alterações"

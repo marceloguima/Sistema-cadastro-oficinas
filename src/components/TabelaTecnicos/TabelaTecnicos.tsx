@@ -3,7 +3,6 @@
 import { Eye, Pen, Trash2 } from "lucide-react";
 import { Tecnico } from "@/domain/Tecnico";
 import { MenuAcoes } from "@/components/MenuAcoes/MenuAcoes";
-import tabelaStyles from "@/components/Tabela/Tabela.module.css";
 import styles from "./TabelaTecnicos.module.css";
 
 /**
@@ -31,7 +30,7 @@ export function TabelaTecnicos({
     onEditar,
 }: TabelaTecnicosProps) {
     return (
-        <table className={tabelaStyles.tabela}>
+        <table className="tabela">
             <thead>
                 <tr>
                     <th>Nome</th>
@@ -58,7 +57,7 @@ export function TabelaTecnicos({
                                                 ? () => onVisualizarServicos(tecnico)
                                                 : undefined,
                                             href: !onVisualizarServicos
-                                                ? `/servicos?tecnico=${encodeURIComponent(tecnico.nome)}`
+                                                ? `/servicos/visualizar-servicos-do-tecnico/${tecnico.id}`
                                                 : undefined,
                                         },
                                         {
@@ -68,7 +67,7 @@ export function TabelaTecnicos({
                                                 ? () => onEditar(tecnico)
                                                 : undefined,
                                             href: !onEditar
-                                                ? `/cadastrar-tecnico?id=${tecnico.id}`
+                                                ? `/tecnicos/editar-tecnico/${tecnico.id}`
                                                 : undefined,
                                         },
                                         {

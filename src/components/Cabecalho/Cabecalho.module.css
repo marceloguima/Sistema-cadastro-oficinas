@@ -1,0 +1,42 @@
+.container {
+    background-color: var(--cor-painel);
+    border-radius: var(--raio-borda);
+    padding: 1rem;
+    border: 1px solid var(--cor-borda);
+    box-shadow: var(--sombra-padrao);
+    width: min(100%, 1200px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction: row;
+    margin-bottom: var(--espaco-lg);
+}
+
+.titulo {
+    font-size: 20px;
+    color: var(--cor-texto);
+}
+
+.descricao {
+    color: var(--cor-texto-suave);
+    font-size: 16px;
+}
+
+.linkVoltar {
+    min-height: 40px;
+    background-color: var(--cor-primaria);
+    color: var(--cor-primaria-texto);
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-sm);
+    padding: var(--espaco-sm) var(--espaco-md);
+    border-radius: var(--raio-borda);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s ease;
+}
+
+.linkVoltar:hover {
+    background-color: var(--cor-primaria-hover);
+}

@@ -4,7 +4,6 @@ import { Pen, Trash2 } from "lucide-react";
 import { Servico } from "@/domain/Servico";
 import { formatarMoeda } from "@/utils/formatarMoeda";
 import { MenuAcoes } from "@/components/MenuAcoes/MenuAcoes";
-import tabelaStyles from "@/components/Tabela/Tabela.module.css";
 import styles from "./TabelaServicos.module.css";
 
 /**
@@ -25,7 +24,7 @@ export function TabelaServicos({
     onClickDelet,
 }: TabelaServicosProps) {
     return (
-        <table className={tabelaStyles.tabela}>
+        <table className="tabela">
             <thead>
                 <tr>
                     <th>Tipo de serviço</th>
@@ -58,7 +57,7 @@ export function TabelaServicos({
                                         {
                                             label: "Editar",
                                             icone: Pen,
-                                            href: `/servicos/editar/${servico.id}`,
+                                            href: `/servicos/editar-servico/${servico.id}`,
                                         },
                                         {
                                             label: "Apagar",

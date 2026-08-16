@@ -34,15 +34,16 @@ export function Sidebar() {
                 </div>
 
                 <nav className={styles.nav}>
-                    <ItemMenu
-                        href="/lancar-servico"
-                        icone={CirclePlus}
-                        texto="Lançar serviço"
-                    />
+
                     <ItemMenu
                         href="/servicos"
                         icone={Wrench}
                         texto="Serviços do mês"
+                    />
+                    <ItemMenu
+                        href="/lancar-servico"
+                        icone={CirclePlus}
+                        texto="Lançar serviço"
                     />
                     <ItemMenu href="/tecnicos" icone={Users} texto="Técnicos" />
                     <ItemMenu href="/resumo" icone={ChartBar} texto="Resumo" />

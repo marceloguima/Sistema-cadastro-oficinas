@@ -8,6 +8,7 @@ import { Tecnico } from "@/domain/Tecnico";
 import { tecnicosMock } from "@/mocks/dadosMocks";
 import { TabelaTecnicos } from "@/components/TabelaTecnicos/TabelaTecnicos";
 import { ModalConfirmacao } from "@/components/ModalConfirmacao/ModalConfirmacao";
+import { Cabecalho } from "@/components/Cabecalho/Cabecalho";
 import styles from "./tecnicos.module.css";
 
 /**
@@ -44,12 +45,7 @@ export default function TecnicosPage() {
     return (
         <main className="container">
             {/* Cabeçalho da página */}
-            <div className={styles.cabecalho}>
-                <div>
-                    <h1>Técnicos</h1>
-                    <p>{tecnicos.length} cadastrados</p>
-                </div>
-
+            <Cabecalho href="/servicos" label="Voltar para serviços do mês" titulo="Seus técnicos" descricao={`${tecnicos.length} cadastrados`} >
                 <Link
                     href="/cadastrar-tecnico"
                     className={styles.botaoCadastrar}
@@ -57,10 +53,13 @@ export default function TecnicosPage() {
                     <UserPlus size={18} aria-hidden="true" />
                     Cadastrar técnico
                 </Link>
-            </div>
+            </Cabecalho>
+
+
 
             {/* Tabela de técnicos com menu de 3 pontinhos (Visualizar serviços, Editar, Apagar) */}
-            <div className={styles.tabelaContainer}>
+            {/* Tabela container compartilha estilos vindo de global css */}
+            <div className="tabelaContainer">
                 <TabelaTecnicos
                     tecnicos={tecnicos}
                     onApagar={setTecnicoParaApagar}
