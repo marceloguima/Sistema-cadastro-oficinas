@@ -5,6 +5,121 @@
   gap: var(--espaco-sm);
 }
 
+.botaoExpandir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: all 0.2s;
+  /* Transforma o botão na "âncora" do texto */
+  position: relative; 
+}
+
+.botaoExpandir:hover {
+  background: var(--cor-fundo);
+  color: var(--cor-texto-principal);
+}
+
+.textoExpandir {
+  display: none;
+  position: absolute;
+  left: calc(100% + 8px); 
+  top: -18px;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--cor-texto-principal);
+  background-color: #f5f5f5;
+  border-radius: 5px;
+  border: solid 1px #818181;
+  box-shadow: var(--sombra-padrao);
+  padding: 0.25rem 0.5rem;
+  
+  white-space: nowrap; 
+  z-index: 9999; 
+}
+
+.setaBaixo {
+ background-color: #f5f5f5;
+ border-bottom: 1px solid #818181;
+ border-right: 1px solid #818181;
+ width: 10px;
+ height: 10px;
+ position: absolute;
+ top: 80%;
+ left: 40%;
+ transform: translate(-50%, -50%);
+ transform: rotate(45deg);
+
+ 
+}
+  
+.botaoExpandir:hover .textoExpandir {
+  display: flex;
+  transition: all 0.2s;
+}
+
+.linhaExpandida {
+  background-color: #f8fafc;
+}
+
+.linha td, .linhaExpandida td {
+  position: relative;
+  z-index: 1;
+}
+.linha td:hover, 
+.linhaExpandida td:hover {
+  z-index: 999;
+}
+
+.linhaItens td {
+  padding: 0 !important;
+  border-bottom: none !important;
+}
+
+.containerItens {
+  padding: 1rem 1rem 1.5rem 3.5rem;
+  background-color: #f8fafc;
+  border-bottom: var(--borda-padrao);
+}
+
+.tabelaInterna {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border: var(--borda-padrao);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tabelaInterna th,
+.tabelaInterna td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  font-size: 0.875rem;
+}
+
+.tabelaInterna th {
+  background-color: #f1f5f9;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.tabelaInterna tr:last-child td {
+  border-bottom: none;
+}
+
+@media (max-width: 768px) {
+  .containerItens {
+    padding: 0.5rem;
+  }
+}
+
 .btnApagar,
 .btnEditar {
   display: inline-flex;

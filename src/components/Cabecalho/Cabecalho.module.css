@@ -1,9 +1,9 @@
 .container {
-    background-color: var(--cor-painel);
-    border-radius: var(--raio-borda);
-    padding: 1rem;
-    border: 1px solid var(--cor-borda);
-    box-shadow: var(--sombra-padrao);
+    /* background-color: var(--cor-painel); */
+    /* border-radius: var(--raio-borda); */
+    /* padding: 1rem; */
+    /* border: 1px solid var(--cor-borda); */
+    /* box-shadow: var(--sombra-padrao); */
     width: min(100%, 1200px);
     display: flex;
     justify-content: space-between;
@@ -11,6 +11,14 @@
     flex-direction: row;
     margin-bottom: var(--espaco-lg);
 }
+
+
+.areaInfoCabecalho {
+    display: flex;
+    gap: 120px;
+}
+
+.tituloDescricao {}
 
 .titulo {
     font-size: 20px;

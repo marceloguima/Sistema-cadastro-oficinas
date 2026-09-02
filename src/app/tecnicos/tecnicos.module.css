@@ -34,9 +34,7 @@
   background: var(--cor-primaria-hover);
 }
 
-.tabelaContainer {
-  width: min(100%, 880px);
-}
+
 
 @media (max-width: 560px) {
   .cabecalho {

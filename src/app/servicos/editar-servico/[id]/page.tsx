@@ -5,13 +5,13 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import styles from "./editar-servico.module.css";
 
-import { ContainerCardsTotais } from "@/components/ContainerCardTotais/ContainerCardsTotais";
 import {
-    DadosFormularioServico,
+    DadosFormularioOrdem,
     FormularioServico,
 } from "@/components/FormularioServico/FormularioServico";
 import { Servico } from "@/domain/Servico";
-import { servicosMock } from "@/mocks/dadosMocks";
+import { OrdemServico } from "@/domain/OrdemServico";
+import { ordensServicoMock } from "@/mocks/dadosMocks";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -19,43 +19,46 @@ interface PageProps {
 
 export default function EditarServicoPage({ params }: PageProps) {
     const { id } = use(params);
-    const servico = servicosMock.find((item) => item.id === id);
+    const ordem = ordensServicoMock.find((item) => item.id === id);
 
-    if (!servico) {
+    if (!ordem) {
         return (
             <main className="container">
-                <h1>Serviço não encontrado</h1>
+                <h1>Ordem de serviço não encontrada</h1>
                 <p>O ID buscado foi: {id}</p>
             </main>
         );
     }
 
-    const salvarEdicao = (dados: DadosFormularioServico) => {
-        const servicoAtualizado = new Servico(
-            dados.tecnico,
-            dados.tipoServico,
-            dados.veiculo,
-            dados.preco,
-            dados.data,
-            dados.placa,
-            servico.id,
+    const salvarEdicao = (dados: DadosFormularioOrdem) => {
+        const servicosRealizados = dados.itens.map(
+            (item) => new Servico(item.tecnico, item.tipoServico, item.preco)
         );
 
-        console.log("Serviço atualizado (simulado):", servicoAtualizado);
+        const ordemAtualizada = new OrdemServico(
+            dados.veiculo,
+            dados.cliente,
+            dados.placa,
+            dados.data,
+            servicosRealizados,
+            ordem.id
+        );
+
+        console.log("Ordem de serviço atualizada (simulada):", ordemAtualizada);
+        alert("Ordem atualizada com sucesso (verifique o console).");
     };
 
     return (
         <main className="container">
-            <ContainerCardsTotais />
             <div className={styles.cabecalho}>
-                <Link href={`/servicos/visualizar-servicos-do-tecnico/${servico.tecnico.id}`} className={styles.linkVoltar}>
+                <Link href="/servicos" className={styles.linkVoltar}>
                     <ArrowLeft size={16} aria-hidden="true" />
-                    Voltar para serviços do {servico.tecnico.nome}
+                    Voltar para serviços
                 </Link>
-                <h1>Editar serviço</h1>
+                <h1>Editar ordem de serviço</h1>
             </div>
             <FormularioServico
-                servico={servico}
+                ordem={ordem}
                 textoBotao="Salvar alterações"
                 onSalvar={salvarEdicao}
             />

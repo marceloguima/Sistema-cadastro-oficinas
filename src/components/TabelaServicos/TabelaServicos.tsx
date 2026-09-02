@@ -1,76 +1,121 @@
 "use client";
 
-import { Pen, Trash2 } from "lucide-react";
-import { Servico } from "@/domain/Servico";
+import React, { useState } from "react";
+import { Pen, Trash2, ChevronDown, ChevronRight } from "lucide-react";
+import { OrdemServico } from "@/domain/OrdemServico";
 import { formatarMoeda } from "@/utils/formatarMoeda";
 import { MenuAcoes } from "@/components/MenuAcoes/MenuAcoes";
 import styles from "./TabelaServicos.module.css";
 
-/**
- * Propriedades aceitas pelo componente `TabelaServicos`.
- */
 interface TabelaServicosProps {
-    /** Lista de serviços a serem listados na tabela */
-    servicos: Servico[];
-    /** Callback disparado para solicitar exclusão do serviço (abre confirmação) */
-    onClickDelet: (servico: Servico) => void;
+    ordens: OrdemServico[];
+    onClickDelet: (ordem: OrdemServico) => void;
 }
 
-/**
- * Tabela de serviços com menu de 3 pontinhos contendo 2 opções: Editar e Apagar.
- */
 export function TabelaServicos({
-    servicos,
+    ordens,
     onClickDelet,
 }: TabelaServicosProps) {
+    const [ordensExpandidas, setOrdensExpandidas] = useState<Record<string, boolean>>({});
+
+    const toggleExpandir = (id: string) => {
+        setOrdensExpandidas((prev) => ({
+            ...prev,
+            [id]: !prev[id],
+        }));
+    };
+
     return (
         <table className="tabela">
             <thead>
                 <tr>
-                    <th>Tipo de serviço</th>
+                    <th style={{ width: '40px' }}></th>
                     <th>Veículo</th>
+                    <th>Cliente</th>
                     <th>Placa</th>
-                    <th>Valor</th>
                     <th>Data</th>
-                    <th>Técnico</th>
+                    <th>Itens</th>
+                    <th>Total</th>
                     <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
-                {servicos.map((servico) => (
-                    <tr key={servico.id}>
-                        <td data-label="Tipo de serviço">{servico.tipoServico}</td>
-                        <td data-label="Veículo">{servico.veiculo}</td>
-                        <td data-label="Placa">{servico.placa ?? "-"}</td>
-                        <td data-label="Valor">{formatarMoeda(servico.preco)}</td>
-                        <td data-label="Data">
-                            {servico.data.toLocaleDateString("pt-BR")}
-                        </td>
-                        <td data-label="Técnico">
-                            {servico.tecnico.nome} ({servico.tecnico.funcao})
-                        </td>
-                        <td data-label="Ações">
-                            <div className={styles.acoes}>
-                                <MenuAcoes
-                                    ariaLabel={`Opções para o serviço ${servico.tipoServico}`}
-                                    itens={[
-                                        {
-                                            label: "Editar",
-                                            icone: Pen,
-                                            href: `/servicos/editar-servico/${servico.id}`,
-                                        },
-                                        {
-                                            label: "Apagar",
-                                            icone: Trash2,
-                                            onClick: () => onClickDelet(servico),
-                                            variante: "perigo",
-                                        },
-                                    ]}
-                                />
-                            </div>
-                        </td>
-                    </tr>
-                ))}
+                {ordens.map((ordem) => {
+                    const expandida = !!ordensExpandidas[ordem.id];
+                    return (
+                        <React.Fragment key={ordem.id}>
+                            <tr className={expandida ? styles.linhaExpandida : "linha"}>
+                                <td>
+                                    <button
+                                        className={styles.botaoExpandir}
+                                        onClick={() => toggleExpandir(ordem.id)}
+                                        aria-label={expandida ? "Recolher itens" : "Expandir itens"}
+                                    >
+                                        {expandida ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+                                        <span className={styles.textoExpandir}>
+                                            {expandida ? "Fechar" : "Ver detalhes"}
+                                            <div className={styles.setaBaixo}></div>
+                                        </span>
+                                    </button>
+                                </td>
+                                <td data-label="Veículo">{ordem.veiculo}</td>
+                                <td data-label="Cliente">{ordem.cliente}</td>
+                                <td data-label="Placa">{ordem.placa || "-"}</td>
+                                <td data-label="Data">
+                                    {ordem.data.toLocaleDateString("pt-BR")}
+                                </td>
+                                <td data-label="Itens">{ordem.itens.length}</td>
+                                <td data-label="Total">{formatarMoeda(ordem.totalOrdem)}</td>
+                                <td data-label="Ações">
+                                    <div className={styles.acoes}>
+                                        <MenuAcoes
+                                            ariaLabel={`Opções para a ordem do veículo ${ordem.veiculo}`}
+                                            itens={[
+                                                {
+                                                    label: "Editar",
+                                                    icone: Pen,
+                                                    href: `/servicos/editar-servico/${ordem.id}`,
+                                                },
+                                                {
+                                                    label: "Apagar",
+                                                    icone: Trash2,
+                                                    onClick: () => onClickDelet(ordem),
+                                                    variante: "perigo",
+                                                },
+                                            ]}
+                                        />
+                                    </div>
+                                </td>
+                            </tr>
+                            {expandida && (
+                                <tr className={styles.linhaItens}>
+                                    <td colSpan={8}>
+                                        <div className={styles.containerItens}>
+                                            <table className={styles.tabelaInterna}>
+                                                <thead>
+                                                    <tr>
+                                                        <th>Tipo de serviço</th>
+                                                        <th>Técnico</th>
+                                                        <th>Valor</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {ordem.itens.map((item) => (
+                                                        <tr key={item.id}>
+                                                            <td data-label="Tipo">{item.tipoServico}</td>
+                                                            <td data-label="Técnico">{item.tecnico.nome}</td>
+                                                            <td data-label="Valor">{formatarMoeda(item.preco)}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            )}
+                        </React.Fragment>
+                    );
+                })}
             </tbody>
         </table>
     );

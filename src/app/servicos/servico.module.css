@@ -1,16 +1,16 @@
-/* .container {
-  min-height: 100vh;
-  padding: var(--espaco-lg) var(--espaco-md);
-  padding-top: calc(var(--espaco-lg) + 56px);
-  background: var(--cor-fundo);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-} */
 
-.titulo {
+
+/* Área mágica do scroll */
+.areaRolagemTabela {
+  flex: 1; /* Faz a div crescer e ocupar todo o espaço restante abaixo do SeletorMes */
   width: 100%;
-  color: var(--cor-texto);
-  font-size: 28px;
-  text-align: center;
+  display: flex;
+  justify-content: center; /* Centraliza a tabela no meio da tela */
+  
+  /* Aqui mora o scroll da tabela */
+  overflow-y: auto; 
+  min-height: 0; /* Regra essencial de CSS para o flexbox não estourar a tela */
+  
+  /* Um paddingzinho no final para a última linha não colar no fundo da tela */
+  padding-bottom: 20px; 
 }

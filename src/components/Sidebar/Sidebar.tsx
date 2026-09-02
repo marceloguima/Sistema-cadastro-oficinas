@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChartBar, CirclePlus, Menu, UserPlus, Users, Wrench } from "lucide-react";
+import { CirclePlus, Menu, UserPlus, Users, Wrench } from "lucide-react";
 
 import { ItemMenu } from "../ItemMenu/ItemMenu";
 import styles from "./Sidebar.module.css";
@@ -38,19 +38,19 @@ export function Sidebar() {
                     <ItemMenu
                         href="/servicos"
                         icone={Wrench}
-                        texto="Serviços do mês"
+                        texto="Serviços"
                     />
                     <ItemMenu
                         href="/lancar-servico"
                         icone={CirclePlus}
-                        texto="Lançar serviço"
+                        texto="Nova ordem de serviço"
                     />
-                    <ItemMenu href="/tecnicos" icone={Users} texto="Técnicos" />
-                    <ItemMenu href="/resumo" icone={ChartBar} texto="Resumo" />
+                    <ItemMenu href="/tecnicos" icone={Users} texto="Meus técnicos" />
+
                     <ItemMenu
                         href="/cadastrar-tecnico"
                         icone={UserPlus}
-                        texto="Cadastrar técnico"
+                        texto="Adicionar um técnico"
                     />
                 </nav>
 

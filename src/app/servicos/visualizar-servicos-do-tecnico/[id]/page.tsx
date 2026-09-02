@@ -1,14 +1,12 @@
 "use client";
 
 import { use, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Download } from "lucide-react";
+import { Download } from "lucide-react";
 
-import { TabelaServicos } from "@/components/TabelaServicos/TabelaServicos";
-import { ModalConfirmacao } from "@/components/ModalConfirmacao/ModalConfirmacao";
-import { ContainerCardsTecnico } from "@/components/ContainerCardsTecnico/ContainerCardsTecnico";
-import { Servico } from "@/domain/Servico";
-import { servicosMock, tecnicosMock } from "@/mocks/dadosMocks";
+import { TabelaItensTecnico, ItemTecnicoView } from "@/components/TabelaServicos/TabelaItensTecnico";
+import { ContainerCardsTotais } from "@/components/ContainerCardTotais/ContainerCardsTotais";
+import { SeletorMes } from "@/components/SeletorMes/SeletorMes";
+import { ordensServicoMock, tecnicosMock } from "@/mocks/dadosMocks";
 import { formatarMoeda } from "@/utils/formatarMoeda";
 import { Cabecalho } from "@/components/Cabecalho/Cabecalho";
 import styles from "./visualizar-servicos-do-tecnico.module.css";
@@ -17,17 +15,19 @@ interface PageProps {
     params: Promise<{ id: string }>;
 }
 
-/**
- * Gera e dispara o download de um relatório em .txt com os serviços do técnico.
- */
 function baixarRelatorio(
     nomeTecnico: string,
     funcao: string,
     comissao: number,
-    servicos: Servico[],
+    itens: ItemTecnicoView[],
+    mes: number,
+    ano: number,
 ) {
-    const totalBruto = servicos.reduce((soma, s) => soma + s.preco, 0);
-    const caixaTecnico = totalBruto * (comissao / 100);
+    const totalBruto = itens.reduce((soma, i) => soma + i.servico.preco, 0);
+    const caixaTecnico = itens.reduce(
+        (soma, i) => soma + (i.servico.preco * i.servico.comissaoAplicada) / 100,
+        0,
+    );
 
     const linhas: string[] = [];
     const separador = "=".repeat(60);
@@ -39,32 +39,38 @@ function baixarRelatorio(
         minute: "2-digit",
     });
 
+    const nomeMesPt = new Date(ano, mes - 1).toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric",
+    });
+
     linhas.push(separador);
     linhas.push(`RELATÓRIO DE SERVIÇOS`);
     linhas.push(separador);
-    linhas.push(`Técnico : ${nomeTecnico}`);
-    linhas.push(`Função  : ${funcao}`);
-    linhas.push(`Comissão: ${comissao}%`);
+    linhas.push(`Técnico  : ${nomeTecnico}`);
+    linhas.push(`Função   : ${funcao}`);
+    linhas.push(`Comissão : ${comissao}%`);
+    linhas.push(`Período  : ${nomeMesPt}`);
     linhas.push(`Emitido em: ${agora}`);
     linhas.push(separador);
     linhas.push("");
 
-    if (servicos.length === 0) {
-        linhas.push("Nenhum serviço registrado para este técnico.");
+    if (itens.length === 0) {
+        linhas.push("Nenhum serviço registrado para este técnico neste período.");
     } else {
-        servicos.forEach((s, i) => {
-            linhas.push(`${i + 1}. ${s.tipoServico}`);
-            linhas.push(`   Veículo : ${s.veiculo}${s.placa ? ` (${s.placa})` : ""}`);
-            linhas.push(`   Data    : ${s.data.toLocaleDateString("pt-BR")}`);
-            linhas.push(`   Valor   : ${formatarMoeda(s.preco)}`);
+        itens.forEach((item, i) => {
+            linhas.push(`${i + 1}. ${item.servico.tipoServico}`);
+            linhas.push(`   Veículo : ${item.veiculo}${item.placa ? ` (${item.placa})` : ""}`);
+            linhas.push(`   Data    : ${item.data.toLocaleDateString("pt-BR")}`);
+            linhas.push(`   Valor   : ${formatarMoeda(item.servico.preco)}`);
             linhas.push("");
         });
 
         linhas.push(separador);
-        linhas.push(`Total de serviços : ${servicos.length}`);
+        linhas.push(`Total de serviços : ${itens.length}`);
         linhas.push(`Faturamento bruto : ${formatarMoeda(totalBruto)}`);
         linhas.push(
-            `Caixa do técnico  : ${formatarMoeda(caixaTecnico)} (${comissao}%)`,
+            `Caixa do técnico  : ${formatarMoeda(caixaTecnico)} (comissões aplicadas)`,
         );
         linhas.push(separador);
     }
@@ -74,7 +80,7 @@ function baixarRelatorio(
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `relatorio-${nomeTecnico.toLowerCase().replace(/\s+/g, "-")}.txt`;
+    a.download = `relatorio-${nomeTecnico.toLowerCase().replace(/\s+/g, "-")}-${mes.toString().padStart(2, "0")}-${ano}.txt`;
     a.click();
     URL.revokeObjectURL(url);
 }
@@ -82,24 +88,11 @@ function baixarRelatorio(
 export default function VisualizarServicosdoTecnicoPage({ params }: PageProps) {
     const { id } = use(params);
 
+    const hoje = new Date();
+    const [mes, setMes] = useState(hoje.getMonth() + 1);
+    const [ano, setAno] = useState(hoje.getFullYear());
+
     const tecnico = tecnicosMock.find((item) => item.id === id);
-
-    const servicosDotecnico = servicosMock.filter(
-        (servico) => servico.tecnico.id === id,
-    );
-
-    const [servicoParaApagar, setServicoParaApagar] = useState<Servico | null>(
-        null,
-    );
-
-    const confirmarApagar = () => {
-        if (!servicoParaApagar) return;
-        setServicoParaApagar(null);
-    };
-
-    const cancelarApagar = () => {
-        setServicoParaApagar(null);
-    };
 
     if (!tecnico) {
         return (
@@ -110,12 +103,33 @@ export default function VisualizarServicosdoTecnicoPage({ params }: PageProps) {
         );
     }
 
+    // Achata as ordens do mês para extrair os itens, injetando veículo/placa/data,
+    // e depois filtra apenas pelos serviços que pertencem a este técnico.
+    const itensDoTecnicoNoMes: ItemTecnicoView[] = ordensServicoMock
+        .filter((os) => os.data.getMonth() + 1 === mes && os.data.getFullYear() === ano)
+        .flatMap((os) => os.itens.map((servico) => ({
+            servico,
+            veiculo: os.veiculo,
+            placa: os.placa,
+            data: os.data
+        })))
+        .filter((item) => item.servico.tecnico.id === id);
 
+    const totalBruto = itensDoTecnicoNoMes.reduce((soma, i) => soma + i.servico.preco, 0);
+    const caixaTecnico = itensDoTecnicoNoMes.reduce(
+        (soma, i) => soma + (i.servico.preco * i.servico.comissaoAplicada) / 100,
+        0,
+    );
+    const caixaEmpresa = totalBruto - caixaTecnico;
 
     return (
         <main className="container">
-
-            <Cabecalho titulo={`Serviços do ${tecnico.nome}`} descricao={` ${servicosDotecnico.length} serviços realizados`} href="/tecnicos" label="Voltar para técnicos">
+            <Cabecalho
+                titulo={`Serviços do ${tecnico.nome} (${tecnico.funcao} com ${tecnico.comissao}%)`}
+                descricao={`${itensDoTecnicoNoMes.length} serviços realizados`}
+                href="/tecnicos"
+                label="Voltar para técnicos"
+            >
                 <button
                     className={styles.botaoRelatorio}
                     onClick={() =>
@@ -123,75 +137,40 @@ export default function VisualizarServicosdoTecnicoPage({ params }: PageProps) {
                             tecnico.nome,
                             tecnico.funcao,
                             tecnico.comissao,
-                            servicosDotecnico,
+                            itensDoTecnicoNoMes,
+                            mes,
+                            ano,
                         )
                     }
                     aria-label="Baixar relatório do técnico"
                 >
                     <Download size={16} aria-hidden="true" />
-                    Baixar relatório
+                    Baixar relatório do mês
                 </button>
             </Cabecalho>
-            {/* <div className={styles.cabecalho}>
-                <Link href="/tecnicos" className={styles.linkVoltar}>
-                    <ArrowLeft size={16} aria-hidden="true" />
-                    Voltar para técnicos
-                </Link>
 
-                <div className={styles.cabecalhoTopo}>
-                    <div>
-                        <h1>Serviços de {tecnico.nome}</h1>
-                        <p>
-                            {tecnico.funcao} &mdash; {servicosDotecnico.length}{" "}
-                            {servicosDotecnico.length === 1
-                                ? "serviço encontrado"
-                                : "serviços encontrados"}
-                        </p>
-                    </div>
-                    <button
-                        className={styles.botaoRelatorio}
-                        onClick={() =>
-                            baixarRelatorio(
-                                tecnico.nome,
-                                tecnico.funcao,
-                                tecnico.comissao,
-                                servicosDotecnico,
-                            )
-                        }
-                        aria-label="Baixar relatório do técnico"
-                    >
-                        <Download size={16} aria-hidden="true" />
-                        Baixar relatório
-                    </button>
-                </div>
-            </div> */}
-
-            <ContainerCardsTecnico
-                tecnico={tecnico}
-                servicos={servicosDotecnico}
+            <ContainerCardsTotais
+                caixaTotal={totalBruto}
+                caixaEmpresa={caixaEmpresa}
+                caixaTecnicos={caixaTecnico}
+                labelTecnicos={`Faturamento do(a) ${tecnico.nome}`}
             />
 
-            {servicosDotecnico.length === 0 ? (
-                <p className={styles.semServicos}>
-                    Nenhum serviço registrado para este técnico.
-                </p>
-            ) : (
-                <div className="tabelaContainer">
-                    <TabelaServicos
-                        servicos={servicosDotecnico}
-                        onClickDelet={setServicoParaApagar}
-                    />
-                </div>
-            )}
-
-            {servicoParaApagar && (
-                <ModalConfirmacao
-                    titulo="Deletar serviço"
-                    mensagem={`Tem certeza que quer apagar o serviço "${servicoParaApagar.tipoServico}" do veículo "${servicoParaApagar.veiculo}"?`}
-                    onConfirmar={confirmarApagar}
-                    onCancelar={cancelarApagar}
-                />
-            )}
+            <SeletorMes
+                mes={mes}
+                ano={ano}
+                onChange={(m, a) => { setMes(m); setAno(a); }}
+            />
+            
+            <div className="tabelaContainer">
+                {itensDoTecnicoNoMes.length === 0 ? (
+                    <p className={styles.semServicos}>
+                        Nenhum serviço registrado para este técnico neste período.
+                    </p>
+                ) : (
+                    <TabelaItensTecnico itens={itensDoTecnicoNoMes} />
+                )}
+            </div>
         </main>
     );
 }

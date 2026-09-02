@@ -1,0 +1,50 @@
+.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.labelPeriodo {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.seletor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--cor-painel);
+  border: 1px solid var(--cor-borda);
+  box-shadow: var(--sombra-padrao);
+  border-radius: var(--raio-borda);
+  padding: 4px;
+  width: fit-content;
+}
+
+.botaoSeta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--raio-borda);
+  background: transparent;
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition:  0.15s ease;
+}
+
+.botaoSeta:hover {
+  background: var(--cor-painel);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--cor-texto);
+  min-width: 110px;
+  text-align: center;
+}

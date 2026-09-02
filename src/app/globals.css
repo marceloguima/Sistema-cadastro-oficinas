@@ -14,9 +14,10 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-
 .container {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden; 
+  
   padding: var(--espaco-lg) var(--espaco-md);
   padding-top: calc(var(--espaco-lg) + 56px);
   padding-bottom: var(--espaco-xl);
@@ -25,8 +26,6 @@ body {
   flex-direction: column;
   align-items: center;
 }
-
-
 /* inicio estilos compartilhados entre tabelas */
 .tabela {
   width: 100%;
@@ -52,6 +51,9 @@ body {
 
 .tabelaContainer {
   width: min(100%, 1200px);
+  /* 👇 Scroll adicionado aqui */
+  max-height: 500px; /* Ajuste se quiser a tabela mais alta ou mais baixa */
+  overflow-y: auto;
 }
 
 .tabela td {
@@ -75,6 +77,8 @@ body {
 @media (min-width: 768px) {
   .tabela thead {
     display: table-header-group;
+
+ 
   }
 
   .tabela tbody tr {
@@ -100,6 +104,11 @@ body {
     color: var(--cor-texto-suave);
     font-weight: 600;
     border-bottom: 1px solid var(--cor-borda);
+    
+    /* 👇 Cabeçalho fixo adicionado aqui */
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
 
   .tabela tbody tr:nth-child(odd) {
@@ -108,7 +117,6 @@ body {
 
   .tabela tbody tr:hover {
     background-color: #e4e4e4;
-    cursor: pointer;
   }
 
   .tabela tr:last-child td {
@@ -117,7 +125,6 @@ body {
 }
 
 /* Fim estilos compartilhados entre tabelas */
-
 
 @media (min-width: 768px) {
   .container {
@@ -128,6 +135,17 @@ body {
     justify-content: flex-start;
     gap: var(--espaco-xl);
   }
+
+  /* 2. O CONTAINER DA TABELA (A ÁREA QUE VAI ROLAR) */
+.tabelaContainer {
+  width: min(100%, 1200px);
+  
+  /* 👇 Transformamos este cara na área de scroll */
+  flex: 1; /* Faz ele crescer e ocupar todo o espaço restante da tela */
+  overflow-y: auto; /* Habilita o scroll apenas aqui */
+  min-height: 0; /* Regra de ouro do CSS flexbox para não estourar o limite da tela */
+  padding-bottom: var(--espaco-md); /* Um respiro para a última linha da tabela */
+}
 }
 
 :root {
@@ -141,6 +159,9 @@ body {
   --cor-primaria: #2563eb;
   --cor-primaria-texto: #ffffff;
   --cor-primaria-hover: #1d4ed8;
+  --cor-primaria-hover: #1d4ed8;
+  --cor-sucesso: #0bd029;
+  --cor-alerta: #d81d1d;
 
   /* Espaçamentos */
   --espaco-xs: 4px;
@@ -156,7 +177,6 @@ body {
 
   /* bordas */
   --borda-padrao: 1px solid #d3d3d3;
-
 
   /* sombras */
   --sombra-padrao: 3px 3px 8px #0000002d;

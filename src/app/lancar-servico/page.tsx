@@ -1,25 +1,30 @@
 "use client";
 
 import {
-    DadosFormularioServico,
+    DadosFormularioOrdem,
     FormularioServico,
 } from "@/components/FormularioServico/FormularioServico";
 import { Servico } from "@/domain/Servico";
+import { OrdemServico } from "@/domain/OrdemServico";
 import { Cabecalho } from "@/components/Cabecalho/Cabecalho";
 
 export default function LancarServicoPage() {
-    const salvarServico = (dados: DadosFormularioServico) => {
+    const salvarServico = (dados: DadosFormularioOrdem) => {
         try {
-            const novoServico = new Servico(
-                dados.tecnico,
-                dados.tipoServico,
-                dados.veiculo,
-                dados.preco,
-                dados.data,
-                dados.placa,
+            const servicosRealizados = dados.itens.map(
+                (item) => new Servico(item.tecnico, item.tipoServico, item.preco)
             );
 
-            console.log("Serviço criado:", novoServico);
+            const novaOrdem = new OrdemServico(
+                dados.veiculo,
+                dados.cliente,
+                dados.placa,
+                dados.data,
+                servicosRealizados
+            );
+
+            console.log("Ordem de serviço criada:", novaOrdem);
+            alert("Ordem salva com sucesso (verifique o console).");
         } catch (erro) {
             if (erro instanceof Error) {
                 alert(erro.message);
@@ -31,7 +36,7 @@ export default function LancarServicoPage() {
         <main className="container">
             <Cabecalho href="/servicos" label="Voltar para serviços do mês" titulo="Lançamentos de serviços" descricao="Preencha os dados abaixo" />
             <FormularioServico
-                textoBotao="Salvar"
+                textoBotao="Salvar Ordem"
                 preencherDataAtual
                 onSalvar={salvarServico}
             />

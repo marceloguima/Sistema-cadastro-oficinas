@@ -59,12 +59,10 @@ export default function TecnicosPage() {
 
             {/* Tabela de técnicos com menu de 3 pontinhos (Visualizar serviços, Editar, Apagar) */}
             {/* Tabela container compartilha estilos vindo de global css */}
-            <div className="tabelaContainer">
                 <TabelaTecnicos
                     tecnicos={tecnicos}
                     onApagar={setTecnicoParaApagar}
                 />
-            </div>
 
             {/* Modal de confirmação reutilizado para exclusão segura */}
             {tecnicoParaApagar && (

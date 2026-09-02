@@ -1,50 +1,51 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 
 import { Botao } from "@/components/Botao/Botao";
 import { CampoEntrada } from "@/components/CampoEntrada/CampoEntrada";
 import { Tecnico } from "@/domain/Tecnico";
-import { Servico } from "@/domain/Servico";
+import { OrdemServico } from "@/domain/OrdemServico";
 import { tecnicosMock } from "@/mocks/dadosMocks";
 import { campoObrigatorio } from "@/utils/Validacoes";
+import { ItemServicoForm } from "./ItemServicoForm";
+import { formatarMoeda } from "@/utils/formatarMoeda";
 import styles from "./FormularioServico.module.css";
 
-/**
- * Estrutura dos dados tratados e validados que o formulário entrega no callback `onSalvar`.
- */
-export interface DadosFormularioServico {
+export interface ItemFormulario {
+    id: string; // id temporário para o react key
     tipoServico: string;
+    preco: string;
+    tecnicoId: string;
+    erros: {
+        tipoServico?: string | null;
+        preco?: string | null;
+        tecnico?: string | null;
+    };
+}
+
+export interface DadosFormularioOrdem {
     veiculo: string;
-    placa?: string;
-    tecnico: Tecnico;
-    preco: number;
+    cliente: string;
+    placa: string;
     data: Date;
+    itens: {
+        tipoServico: string;
+        preco: number;
+        tecnico: Tecnico;
+    }[];
 }
 
-/**
- * Propriedades aceitas pelo componente `FormularioServico`.
- */
 interface FormularioServicoProps {
-    /** Serviço existente para pré-preenchimento em caso de edição */
-    servico?: Servico;
-    /** Texto a ser exibido no botão de submissão (ex: "Salvar", "Salvar alterações") */
+    ordem?: OrdemServico;
     textoBotao: string;
-    /** Se verdadeiro e não for edição, inicializa o campo de data com a data atual */
     preencherDataAtual?: boolean;
-    /** Callback disparado após validação com sucesso dos dados do formulário */
-    onSalvar: (dados: DadosFormularioServico) => void;
+    onSalvar: (dados: DadosFormularioOrdem) => void;
 }
 
-/**
- * Mapeamento de mensagens de erro por identificador de campo.
- */
 type ErrosFormulario = Record<string, string | null>;
 
-/**
- * Retorna a data local atual no formato exigido pelo input do tipo date (`YYYY-MM-DD`).
- */
 function dataAtualParaCampo(): string {
     const hoje = new Date();
     const ano = hoje.getFullYear();
@@ -54,206 +55,220 @@ function dataAtualParaCampo(): string {
     return `${ano}-${mes}-${dia}`;
 }
 
-/**
- * Componente reutilizável de formulário para lançamento e edição de serviços.
- * Gerencia o estado dos campos, validação em tempo real ao perder o foco (onBlur)
- * e submissão final dos dados.
- */
 export function FormularioServico({
-    servico,
+    ordem,
     textoBotao,
     preencherDataAtual = false,
     onSalvar,
 }: FormularioServicoProps) {
-    // Estados do formulário — inicializados com dados do serviço (caso esteja em edição) ou valores padrão
-    const [tipoServico, setTipoServico] = useState(servico?.tipoServico ?? "");
-    const [veiculo, setVeiculo] = useState(servico?.veiculo ?? "");
-    const [placa, setPlaca] = useState(servico?.placa ?? "");
-    const [tecnico, setTecnico] = useState<Tecnico | null>(
-        servico?.tecnico ?? null,
-    );
-    const [preco, setPreco] = useState(servico ? String(servico.preco) : "");
+    const [veiculo, setVeiculo] = useState(ordem?.veiculo ?? "");
+    const [cliente, setCliente] = useState(ordem?.cliente ?? "");
+    const [placa, setPlaca] = useState(ordem?.placa ?? "");
     const [data, setData] = useState(
-        servico ? servico.data.toISOString().slice(0, 10) : "",
+        ordem ? ordem.data.toISOString().slice(0, 10) : "",
     );
     const [erros, setErros] = useState<ErrosFormulario>({});
 
-    // Efeito para preencher a data atual no lançamento de novo serviço (quando configurado)
+    const [itens, setItens] = useState<ItemFormulario[]>(
+        ordem
+            ? ordem.itens.map((i) => ({
+                  id: crypto.randomUUID(),
+                  tipoServico: i.tipoServico,
+                  preco: String(i.preco),
+                  tecnicoId: i.tecnico.id,
+                  erros: {},
+              }))
+            : [
+                  {
+                      id: crypto.randomUUID(),
+                      tipoServico: "",
+                      preco: "",
+                      tecnicoId: "",
+                      erros: {},
+                  },
+              ],
+    );
+
     useEffect(() => {
-        if (!servico && preencherDataAtual) {
+        if (!ordem && preencherDataAtual) {
             setData(dataAtualParaCampo());
         }
-    }, [servico, preencherDataAtual]);
+    }, [ordem, preencherDataAtual]);
 
-    /**
-     * Limpa o erro de um campo específico assim que o usuário digita uma alteração.
-     */
     const limparErro = (campo: string) => {
         setErros((errosAtuais) => ({ ...errosAtuais, [campo]: null }));
     };
 
-    /**
-     * Valida um campo individualmente ao perder o foco (evento onBlur).
-     */
     const validarCampo = (campo: string) => {
         switch (campo) {
-            case "tipoServico":
-                setErros((errosAtuais) => ({
-                    ...errosAtuais,
-                    tipoServico: campoObrigatorio(tipoServico),
-                }));
-                break;
             case "veiculo":
-                setErros((errosAtuais) => ({
-                    ...errosAtuais,
-                    veiculo: campoObrigatorio(veiculo),
-                }));
+                setErros((e) => ({ ...e, veiculo: campoObrigatorio(veiculo) }));
                 break;
-            case "tecnico":
-                setErros((errosAtuais) => ({
-                    ...errosAtuais,
-                    tecnico: tecnico ? null : "Selecione um técnico.",
-                }));
+            case "cliente":
+                setErros((e) => ({ ...e, cliente: campoObrigatorio(cliente) }));
                 break;
-            case "preco": {
-                const precoNumerico = Number(preco);
-                const erroPreco = !preco.trim()
-                    ? "Este campo é obrigatório."
-                    : !Number.isFinite(precoNumerico) || precoNumerico <= 0
-                      ? "Informe um valor maior que zero."
-                      : null;
-
-                setErros((errosAtuais) => ({
-                    ...errosAtuais,
-                    preco: erroPreco,
-                }));
+            case "placa":
+                setErros((e) => ({ ...e, placa: campoObrigatorio(placa) }));
                 break;
-            }
             case "data":
-                setErros((errosAtuais) => ({
-                    ...errosAtuais,
-                    data: campoObrigatorio(data),
-                }));
+                setErros((e) => ({ ...e, data: campoObrigatorio(data) }));
                 break;
         }
     };
 
-    /**
-     * Valida todos os campos ao submeter o formulário e repassa os dados caso válidos.
-     */
+    const atualizarItem = (id: string, campo: keyof ItemFormulario, valor: any) => {
+        setItens((prev) =>
+            prev.map((item) =>
+                item.id === id ? { ...item, [campo]: valor } : item
+            )
+        );
+    };
+
+    const limparErroItem = (id: string, campo: string) => {
+        setItens((prev) =>
+            prev.map((item) => {
+                if (item.id !== id) return item;
+                return { ...item, erros: { ...item.erros, [campo]: null } };
+            })
+        );
+    };
+
+    const validarItem = (id: string, campo: string) => {
+        setItens((prev) =>
+            prev.map((item) => {
+                if (item.id !== id) return item;
+                let erro = null;
+                if (campo === "tipoServico") {
+                    erro = campoObrigatorio(item.tipoServico);
+                } else if (campo === "tecnico") {
+                    erro = item.tecnicoId ? null : "Selecione um técnico.";
+                } else if (campo === "preco") {
+                    const precoNum = Number(item.preco);
+                    if (!item.preco.trim()) erro = "Este campo é obrigatório.";
+                    else if (!Number.isFinite(precoNum) || precoNum <= 0)
+                        erro = "Informe um valor maior que zero.";
+                }
+                return { ...item, erros: { ...item.erros, [campo]: erro } };
+            })
+        );
+    };
+
+    const adicionarItem = () => {
+        setItens((prev) => [
+            ...prev,
+            {
+                id: crypto.randomUUID(),
+                tipoServico: "",
+                preco: "",
+                tecnicoId: "",
+                erros: {},
+            },
+        ]);
+    };
+
+    const removerItem = (id: string) => {
+        setItens((prev) => prev.filter((item) => item.id !== id));
+    };
+
     const salvar = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        // Converte o preço e valida todos os campos obrigatórios
-        const precoNumerico = Number(preco);
         const novosErros = {
-            tipoServico: campoObrigatorio(tipoServico),
             veiculo: campoObrigatorio(veiculo),
-            tecnico: tecnico ? null : "Selecione um técnico.",
-            preco: !preco.trim()
-                ? "Este campo é obrigatório."
-                : !Number.isFinite(precoNumerico) || precoNumerico <= 0
-                  ? "Informe um valor maior que zero."
-                  : null,
+            cliente: campoObrigatorio(cliente),
+            placa: campoObrigatorio(placa),
             data: campoObrigatorio(data),
         };
-
         setErros(novosErros);
 
-        // Se houver qualquer erro ou técnico não selecionado, interrompe a submissão
-        if (Object.values(novosErros).some(Boolean) || !tecnico) {
+        let itensValidos = true;
+        const itensTratados = itens.map((item) => {
+            const erroTipo = campoObrigatorio(item.tipoServico);
+            const erroTecnico = item.tecnicoId ? null : "Selecione um técnico.";
+            const precoNum = Number(item.preco);
+            let erroPreco = null;
+            if (!item.preco.trim()) erroPreco = "Este campo é obrigatório.";
+            else if (!Number.isFinite(precoNum) || precoNum <= 0)
+                erroPreco = "Informe um valor maior que zero.";
+
+            if (erroTipo || erroTecnico || erroPreco) itensValidos = false;
+
+            return {
+                ...item,
+                erros: { tipoServico: erroTipo, tecnico: erroTecnico, preco: erroPreco },
+            };
+        });
+
+        setItens(itensTratados);
+
+        if (Object.values(novosErros).some(Boolean) || !itensValidos) {
             return;
         }
 
-        // Emite os dados formatados e tipados para o callback externo
+        const itensFinais = itensTratados.map((item) => ({
+            tipoServico: item.tipoServico,
+            preco: Number(item.preco),
+            tecnico: tecnicosMock.find((t) => t.id === item.tecnicoId)!,
+        }));
+
         onSalvar({
-            tipoServico,
             veiculo,
-            placa: placa.trim() || undefined,
-            tecnico,
-            preco: precoNumerico,
+            cliente,
+            placa,
             data: new Date(data),
+            itens: itensFinais,
         });
     };
 
+    const totalCalculado = itens.reduce((soma, item) => {
+        const p = Number(item.preco);
+        return soma + (Number.isFinite(p) ? p : 0);
+    }, 0);
+
+    const tecnicosOpcoes = tecnicosMock.map((item) => ({
+        value: item.id,
+        label: `${item.nome} - ${item.funcao}`,
+    }));
+
     return (
         <form className={styles.formulario} onSubmit={salvar}>
-            {/* Campo: Tipo de Serviço */}
-            <CampoEntrada
-                label="Tipo de serviço"
-                placeholder="Ex: Troca de óleo"
-                value={tipoServico}
-                obrigatorio
-                onChange={(valor) => {
-                    setTipoServico(valor);
-                    limparErro("tipoServico");
-                }}
-                onBlur={() => validarCampo("tipoServico")}
-                erro={erros.tipoServico}
-            />
-
-            {/* Campo: Veículo */}
-            <CampoEntrada
-                label="Veículo"
-                placeholder="Ex: Strada"
-                value={veiculo}
-                obrigatorio
-                onChange={(valor) => {
-                    setVeiculo(valor);
-                    limparErro("veiculo");
-                }}
-                onBlur={() => validarCampo("veiculo")}
-                erro={erros.veiculo}
-            />
-
-            {/* Campo: Placa (opcional) */}
-            <CampoEntrada
-                label="Placa"
-                placeholder="Ex: ABC1D23"
-                value={placa}
-                onChange={setPlaca}
-            />
-
-            {/* Campo: Técnico (Select) */}
-            <CampoEntrada
-                label="Técnico"
-                placeholder="Selecione o técnico"
-                type="select"
-                value={tecnico?.id ?? ""}
-                obrigatorio
-                onChange={(idTecnico) => {
-                    const selecionado = tecnicosMock.find(
-                        (item) => item.id === idTecnico,
-                    );
-                    setTecnico(selecionado ?? null);
-                    limparErro("tecnico");
-                }}
-                onBlur={() => validarCampo("tecnico")}
-                erro={erros.tecnico}
-                options={tecnicosMock.map((item) => ({
-                    value: item.id,
-                    label: `${item.nome} - ${item.funcao}`,
-                }))}
-            />
-
-            {/* Linha agrupada: Valor do Serviço e Data */}
-            <div className={styles.dataValor}>
-                {/* Campo: Valor do Serviço */}
+            <div className={styles.camposOrdem}>
                 <CampoEntrada
-                    label="Valor do serviço"
-                    placeholder="Ex: 100"
-                    type="number"
-                    value={preco}
+                    label="Veículo"
+                    placeholder="Ex: Strada"
+                    value={veiculo}
                     obrigatorio
                     onChange={(valor) => {
-                        setPreco(valor);
-                        limparErro("preco");
+                        setVeiculo(valor);
+                        limparErro("veiculo");
                     }}
-                    onBlur={() => validarCampo("preco")}
-                    erro={erros.preco}
+                    onBlur={() => validarCampo("veiculo")}
+                    erro={erros.veiculo}
                 />
-
-                {/* Campo: Data */}
+                <CampoEntrada
+                    label="Cliente"
+                    placeholder="Ex: Seu João"
+                    value={cliente}
+                    obrigatorio
+                    onChange={(valor) => {
+                        setCliente(valor);
+                        limparErro("cliente");
+                    }}
+                    onBlur={() => validarCampo("cliente")}
+                    erro={erros.cliente}
+                />
+                <CampoEntrada
+                    label="Placa"
+                    placeholder="Ex: ABC1D23"
+                    value={placa}
+                    obrigatorio
+                    onChange={(valor) => {
+                        setPlaca(valor);
+                        limparErro("placa");
+                    }}
+                    onBlur={() => validarCampo("placa")}
+                    erro={erros.placa}
+                />
                 <CampoEntrada
                     label="Data"
                     placeholder="Selecione a data"
@@ -269,7 +284,37 @@ export function FormularioServico({
                 />
             </div>
 
-            {/* Botão de Ação */}
+            <div className={styles.secaoServicos}>
+                <h3 className={styles.tituloSecao}>Serviços realizados</h3>
+                {itens.map((item) => (
+                    <ItemServicoForm
+                        key={item.id}
+                        tipoServico={item.tipoServico}
+                        preco={item.preco}
+                        idTecnico={item.tecnicoId}
+                        tecnicosOpcoes={tecnicosOpcoes}
+                        erros={item.erros}
+                        podeRemover={itens.length > 1}
+                        onChangeTipo={(v) => { atualizarItem(item.id, "tipoServico", v); limparErroItem(item.id, "tipoServico"); }}
+                        onChangePreco={(v) => { atualizarItem(item.id, "preco", v); limparErroItem(item.id, "preco"); }}
+                        onChangeTecnico={(v) => { atualizarItem(item.id, "tecnicoId", v); limparErroItem(item.id, "tecnico"); }}
+                        onBlurTipo={() => validarItem(item.id, "tipoServico")}
+                        onBlurPreco={() => validarItem(item.id, "preco")}
+                        onBlurTecnico={() => validarItem(item.id, "tecnico")}
+                        onRemover={() => removerItem(item.id)}
+                    />
+                ))}
+                
+                <div className={styles.rodapeServicos}>
+                    <button type="button" className={styles.botaoAdicionar} onClick={adicionarItem}>
+                        <Plus size={16} /> Adicionar serviço
+                    </button>
+                    <div className={styles.totalizador}>
+                        Total da ordem: <span>{formatarMoeda(totalCalculado)}</span>
+                    </div>
+                </div>
+            </div>
+
             <Botao texto={textoBotao} type="submit" icone={Check} />
         </form>
     );

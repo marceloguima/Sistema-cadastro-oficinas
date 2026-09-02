@@ -4,30 +4,40 @@ export class Servico {
     id: string;
     tecnico: Tecnico;
     private _tipoServico: string;
-    private _veiculo: string;
-    placa?: string;
     private _preco: number;
-    data: Date;
 
+    /**
+     * Comissão (%) do técnico registrada no momento da criação do serviço.
+     * Imutável: garante que promoções ou ajustes futuros na comissão do técnico
+     * não alterem retroativamente o cálculo de serviços já registrados.
+     */
+    private _comissaoAplicada: number;
+
+    /**
+     * @param tecnico          Técnico responsável pelo serviço.
+     * @param tipoServico      Descrição do tipo de serviço realizado.
+     * @param preco            Valor cobrado pelo serviço (deve ser > 0).
+     * @param comissaoAplicada Percentual de comissão a aplicar; se omitido, captura
+     *                         `tecnico.comissao` no instante da criação.
+     * @param id               UUID do serviço; gerado automaticamente se omitido.
+     */
     constructor(
         tecnico: Tecnico,
         tipoServico: string,
-        veiculo: string,
         preco: number,
-        data: Date,
-        placa?: string,
+        comissaoAplicada?: number,
         id: string = crypto.randomUUID(),
     ) {
         this.id = id;
         this.tecnico = tecnico;
         this.validarTexto(tipoServico, "tipo de serviço");
         this._tipoServico = tipoServico;
-        this.validarTexto(veiculo, "veículo");
-        this._veiculo = veiculo;
-        this.placa = placa;
         this.validarPreco(preco);
         this._preco = preco;
-        this.data = data;
+
+        // Snapshot da comissão no momento do registro: se não for passada
+        // explicitamente, usa tecnico.comissao como valor padrão.
+        this._comissaoAplicada = comissaoAplicada ?? tecnico.comissao;
     }
 
     private validarTexto(valor: string, nomeCampo: string): void {
@@ -51,15 +61,6 @@ export class Servico {
         this._tipoServico = valor;
     }
 
-    get veiculo(): string {
-        return this._veiculo;
-    }
-
-    set veiculo(valor: string) {
-        this.validarTexto(valor, "veículo");
-        this._veiculo = valor;
-    }
-
     get preco(): number {
         return this._preco;
     }
@@ -67,5 +68,10 @@ export class Servico {
     set preco(valor: number) {
         this.validarPreco(valor);
         this._preco = valor;
+    }
+
+    /** Comissão (%) aplicada a este serviço. Somente leitura após a criação. */
+    get comissaoAplicada(): number {
+        return this._comissaoAplicada;
     }
 }

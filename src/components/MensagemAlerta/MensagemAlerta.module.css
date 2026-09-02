@@ -1,0 +1,20 @@
+.container{
+    position: absolute;
+    top: -40px;
+    left: 300px;
+    width: 200px;
+    height: 70px;
+    background-color: var(--cor-painel);
+    color: var(--cor-texto);
+    border-radius: 0.5rem;
+    border: solid 2px var(--cor-alerta);
+    box-shadow: var(--sombra-padrao);
+    margin: 2rem;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
